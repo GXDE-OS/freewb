@@ -16,8 +16,9 @@ enum DictionaryReloadMask : std::uint32_t
     DictReloadWubiTable = 1u << 1,
     DictReloadPinyinTable = 1u << 2,
     DictReloadAutoPhrase = 1u << 3,
+    DictReloadFreqOrder = 1u << 4,
     DictReloadMainTables = DictReloadWubiTable | DictReloadPinyinTable,
-    DictReloadAll = DictReloadUserWord | DictReloadWubiTable | DictReloadPinyinTable | DictReloadAutoPhrase,
+    DictReloadAll = DictReloadUserWord | DictReloadWubiTable | DictReloadPinyinTable | DictReloadAutoPhrase | DictReloadFreqOrder,
 };
 
 struct SpotRectPayload
