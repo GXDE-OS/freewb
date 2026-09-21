@@ -10,7 +10,7 @@
 namespace freewb
 {
 
-PyEngine::PyEngine()
+PyEngine::PyEngine() : freqOrder_("freq_order_py.txt")
 {
     clearMbLoadState();
     loadDictionary();
@@ -81,6 +81,7 @@ void PyEngine::putKey(const char *strCode)
 
     const std::string prefix(strCode);
     mbTable_.appendCandidatesForPrefix(prefix, result_);
+    freqOrder_.applyToCandidates(result_, prefix);
     fillCandidatePayloadPrompts(prefix, result_);
 }
 
@@ -99,6 +100,16 @@ void PyEngine::reloadMainDictionary()
 {
     clearMbLoadState();
     loadDictionary();
+}
+
+void PyEngine::adjustFreq(const std::string &code, const std::string &text)
+{
+    freqOrder_.adjustFreq(code, text);
+}
+
+void PyEngine::reloadFreqOrder()
+{
+    freqOrder_.reload();
 }
 
 bool PyEngine::shouldProcessKey(const char *key) const

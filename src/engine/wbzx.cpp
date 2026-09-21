@@ -13,7 +13,7 @@
 namespace freewb
 {
 
-WbzxEngine::WbzxEngine() : autoPhrase_(*this)
+WbzxEngine::WbzxEngine() : autoPhrase_(*this), freqOrder_("freq_order_wb.txt")
 {
     clearMbLoadState();
     loadDictionary();
@@ -85,6 +85,7 @@ void WbzxEngine::putKey(const char *strCode)
     filterMainDictCandidates(mainHits);
     mergeCandidatesInCodeOrder(result_, userHits, mainHits);
     autoPhrase_.appendCandidatesForExactCode(prefix, result_);
+    freqOrder_.applyToCandidates(result_, prefix);
     fillCandidatePayloadPrompts(prefix, result_);
 }
 
@@ -238,6 +239,16 @@ void WbzxEngine::addAutoPhrase(const std::string &committedText, const std::stri
     FREEWB_DEBUG("WbzxEngine::addAutoPhrase enabled={} text={} code={}", settings::instance().get_autoPhrase(), committedText,
                  code);
     autoPhrase_.add(committedText, code);
+}
+
+void WbzxEngine::adjustFreq(const std::string &code, const std::string &text)
+{
+    freqOrder_.adjustFreq(code, text);
+}
+
+void WbzxEngine::reloadFreqOrder()
+{
+    freqOrder_.reload();
 }
 
 void WbzxEngine::reloadAutoPhraseDictionary()

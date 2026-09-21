@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "engine.h"
+#include "freqorder.h"
 #include "ifreewb.h"
 
 namespace freewb
@@ -37,6 +38,8 @@ public:
     void setWubiPrimaryCodeLookupCallback(WubiPrimaryCodeLookupCallback callback);
 
     void reloadMainDictionary();
+    void adjustFreq(const std::string &code, const std::string &text);
+    void reloadFreqOrder();
 
 private:
     void clearMbLoadState();
@@ -45,6 +48,7 @@ private:
 
 private:
     MbDictionaryTable mbTable_;
+    FreqOrder freqOrder_;
     WubiPrimaryCodeLookupCallback wubiPrimaryCodeLookupCallback_;
     std::string inputCodes_;
     bool available_ = true;
