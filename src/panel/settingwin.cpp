@@ -11,6 +11,7 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPixmap>
 #include <QVBoxLayout>
 
 #include "config.h"
@@ -1081,7 +1082,32 @@ void SettingWin::init_skin_select_cmb()
 
 void SettingWin::update_toolbar_preview(const QString &skinId)
 {
-    ui->labelToolbar->setStyleSheet(QString("border-image:url(%1);").arg(Skin::instance().toolbarPreviewPath(skinId)));
+    const QString path = Skin::instance().toolbarPreviewPath(skinId);
+    QPixmap pix(path);
+    if (pix.isNull())
+    {
+        ui->labelToolbar->clear();
+        ui->labelToolbar->setStyleSheet(QString());
+        return;
+    }
+
+    // 预览框约 171×90；竖版状态栏（如极U银白竖）按高度适配，避免缩成一条细线看不见
+    const QSize box = ui->labelToolbar->size().isValid() && ui->labelToolbar->width() > 0
+                          ? ui->labelToolbar->size()
+                          : QSize(155, 74);
+    QSize target = box;
+    if (pix.height() > pix.width() * 2)
+    {
+        // 竖版：尽量占满预览高度，宽度随比例（至少保证可见）
+        const int h = box.height();
+        const int w = qMax(1, pix.width() * h / pix.height());
+        target = QSize(w, h);
+    }
+
+    ui->labelToolbar->setStyleSheet(QString());
+    ui->labelToolbar->setAlignment(Qt::AlignCenter);
+    ui->labelToolbar->setScaledContents(false);
+    ui->labelToolbar->setPixmap(pix.scaled(target, Qt::KeepAspectRatio, Qt::SmoothTransformation));
 }
 
 void SettingWin::init_candidate_ui_page()

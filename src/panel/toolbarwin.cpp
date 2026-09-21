@@ -286,6 +286,8 @@ void ToolbarWin::update_skin()
     // LOGO按钮，没有LOGO按钮
     if (Skin::instance().toolbar().stbLogoBtn.isExist)
     {
+        ui->btnLogo->setGeometry(Skin::instance().toolbar().stbLogoBtn.rect);
+        ui->btnLogo->show();
     }
     else
     {
@@ -297,6 +299,7 @@ void ToolbarWin::update_skin()
     {
         ui->btnMenuExtend->setGeometry(Skin::instance().toolbar().stbMenuExtendBtn.rect);
         update_extend_menu_ico();
+        ui->btnMenuExtend->show();
     }
     else
     {
@@ -308,6 +311,7 @@ void ToolbarWin::update_skin()
     {
         ui->btnMode->setGeometry(Skin::instance().toolbar().stbModeBtn.rect);
         slot_update_input_mode_ico();
+        ui->btnMode->show();
     }
     else
     {
@@ -319,6 +323,7 @@ void ToolbarWin::update_skin()
     {
         ui->btnCharWidth->setGeometry(Skin::instance().toolbar().stbFullHalfBtn.rect);
         refresh_char_width_mode_ico();
+        ui->btnCharWidth->show();
     }
     else
     {
@@ -330,6 +335,7 @@ void ToolbarWin::update_skin()
     {
         ui->btnMark->setGeometry(Skin::instance().toolbar().stbCnEnMarkBtn.rect);
         refresh_mark_mode_ico();
+        ui->btnMark->show();
     }
     else
     {
@@ -341,11 +347,24 @@ void ToolbarWin::update_skin()
     {
         ui->btnSetting->setGeometry(Skin::instance().toolbar().stbSettingBtn.rect);
         ui->btnSetting->setStyleSheet(QSS_SETTING);
+        ui->btnSetting->show();
     }
     else
     {
         ui->btnSetting->hide();
     }
+
+    // 造词 / 搜索 / 简繁 / 字符集 / 软键盘：扩展菜单展开时才显示
+    auto showExtendBtn = [this](QWidget *btn, bool exist) {
+        if (exist && m_extendMenuOpenState)
+        {
+            btn->show();
+        }
+        else
+        {
+            btn->hide();
+        }
+    };
 
     // 造词按钮
     if (Skin::instance().toolbar().stbGenerateBtn.isExist)
@@ -353,10 +372,7 @@ void ToolbarWin::update_skin()
         ui->btnGenerate->setGeometry(Skin::instance().toolbar().stbGenerateBtn.rect);
         ui->btnGenerate->setStyleSheet(QSS_GENERATE);
     }
-    else
-    {
-        ui->btnGenerate->hide();
-    }
+    showExtendBtn(ui->btnGenerate, Skin::instance().toolbar().stbGenerateBtn.isExist);
 
     // 搜索按钮
     if (Skin::instance().toolbar().stbSearchBtn.isExist)
@@ -364,10 +380,7 @@ void ToolbarWin::update_skin()
         ui->btnSearch->setGeometry(Skin::instance().toolbar().stbSearchBtn.rect);
         ui->btnSearch->setStyleSheet(QSS_SEARCH);
     }
-    else
-    {
-        ui->btnSearch->hide();
-    }
+    showExtendBtn(ui->btnSearch, Skin::instance().toolbar().stbSearchBtn.isExist);
 
     // 简体繁体切换按钮
     if (Skin::instance().toolbar().stbCharFontBtn.isExist)
@@ -375,22 +388,15 @@ void ToolbarWin::update_skin()
         ui->btnCharFont->setGeometry(Skin::instance().toolbar().stbCharFontBtn.rect);
         update_char_font_ico();
     }
-    else
-    {
-        ui->btnCharFont->hide();
-    }
+    showExtendBtn(ui->btnCharFont, Skin::instance().toolbar().stbCharFontBtn.isExist);
 
     // 字符集选择按钮
     if (Skin::instance().toolbar().stbCharSetBtn.isExist)
     {
         ui->btnCharSet->setGeometry(Skin::instance().toolbar().stbCharSetBtn.rect);
-
         update_char_set_ico();
     }
-    else
-    {
-        ui->btnCharSet->hide();
-    }
+    showExtendBtn(ui->btnCharSet, Skin::instance().toolbar().stbCharSetBtn.isExist);
 
     // 虚拟键盘按钮
     if (Skin::instance().toolbar().stbKeyboardBtn.isExist)
@@ -398,10 +404,7 @@ void ToolbarWin::update_skin()
         ui->btnKeyboard->setGeometry(Skin::instance().toolbar().stbKeyboardBtn.rect);
         ui->btnKeyboard->setStyleSheet(QSS_KEYBOARD);
     }
-    else
-    {
-        ui->btnKeyboard->hide();
-    }
+    showExtendBtn(ui->btnKeyboard, Skin::instance().toolbar().stbKeyboardBtn.isExist);
 }
 
 void ToolbarWin::update_extend_menu(bool state)
@@ -418,11 +421,26 @@ void ToolbarWin::update_extend_menu(bool state)
     else
     {
         m_extendMenuOpenState = true;
-        ui->btnGenerate->show();
-        ui->btnSearch->show();
-        ui->btnCharFont->show();
-        ui->btnCharSet->show();
-        ui->btnKeyboard->show();
+        if (Skin::instance().toolbar().stbGenerateBtn.isExist)
+        {
+            ui->btnGenerate->show();
+        }
+        if (Skin::instance().toolbar().stbSearchBtn.isExist)
+        {
+            ui->btnSearch->show();
+        }
+        if (Skin::instance().toolbar().stbCharFontBtn.isExist)
+        {
+            ui->btnCharFont->show();
+        }
+        if (Skin::instance().toolbar().stbCharSetBtn.isExist)
+        {
+            ui->btnCharSet->show();
+        }
+        if (Skin::instance().toolbar().stbKeyboardBtn.isExist)
+        {
+            ui->btnKeyboard->show();
+        }
     }
 
     update_extend_menu_ico();
