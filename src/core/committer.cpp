@@ -59,8 +59,7 @@ bool Committer::processKey(FreewbKeySym keysym, FreewbKeyState state)
         {
             return false;
         }
-        commit(freewb_->candidateList()->selectCandidateText(idx), freewb_->candidateList()->selectCandidateFullCode(idx));
-        return true;
+        return selectCandidate(idx);
     }
 
     // 空格上屏
@@ -168,7 +167,7 @@ bool Committer::selectCandidate(int index)
         freewb_->engineManager()->reset();
         return false;
     }
-    else if (index >= freewb_->candidateList()->size())
+    if (index >= candidates->size())
     {
         if (candidates->size() > 0)
         {
@@ -181,7 +180,11 @@ bool Committer::selectCandidate(int index)
     }
     else
     {
-        commit(freewb_->candidateList()->selectCandidateText(index), freewb_->candidateList()->selectCandidateFullCode(index));
+        const std::string &rawText = candidates->selectCandidateRawText(index);
+        const std::string &fullCode = candidates->selectCandidateFullCode(index);
+        const std::string &shownText = candidates->selectCandidateText(index);
+        freewb_->engineManager()->autoAdjustFreq(candidates->inputCode(), rawText);
+        commit(shownText, fullCode);
     }
     return true;
 }
