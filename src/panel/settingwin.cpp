@@ -278,11 +278,12 @@ int recodeSelectPresetIndex(const std::string &second, const std::string &third)
 }
 
 /* 候选上下翻页键：UI 下拉 ↔ 物理键对互查；INI 对应prevPageKey/nextPageKey。 */
-const std::array<KeyPairPreset, 4> &candiPagePresets()
+const std::array<KeyPairPreset, 5> &candiPagePresets()
 {
-    static const std::array<KeyPairPreset, 4> k = {{
+    static const std::array<KeyPairPreset, 5> k = {{
         {"KEY_DASH", "KEY_EQUAL"},
         {"KEY_COMMA", "KEY_PERIOD"},
+        {"KEY_LEFT_BRACKET", "KEY_RIGHT_BRACKET"},
         {"KEY_UP", "KEY_DOWN"},
         {"KEY_PAGE_UP", "KEY_PAGE_DOWN"},
     }};
