@@ -187,28 +187,49 @@ PuncPushResult Punc::convert(FreewbKeySym keysym, FreewbKeyState state)
         return {{}, std::string(1, ascii)};
     }
 
+    // 先定当前键输出，成对时再决定要不要补另一侧
+    std::string mark;
     if (useChinesePunc)
     {
-        const std::string mapped = VkLayouts::convertToCustomSymbol(customMark_, static_cast<unsigned char>(ascii));
-        if (!mapped.empty())
-        {
-            return {{}, mapped};
-        }
+        mark = VkLayouts::convertToCustomSymbol(customMark_, static_cast<unsigned char>(ascii));
     }
 
     char pairKey[2] = {};
     const PuncPairEntry *pair = lookupPair(sym, pairKey);
     if (pair != nullptr)
     {
-        const bool sameKey = std::strcmp(pair->asciiLeft, pair->asciiRight) == 0;
-        const bool opening = sameKey || std::strcmp(pairKey, pair->asciiLeft) == 0;
+        const bool sameKey = pair->asciiLeft[0] == pair->asciiRight[0];
+        const bool opening = sameKey || pairKey[0] == pair->asciiLeft[0];
         const char *left = useChinesePunc ? pair->chineseLeft : pair->asciiLeft;
         const char *right = useChinesePunc ? pair->chineseRight : pair->asciiRight;
+        // 引号同键只有一个自定义映射，不能用，否则开闭都会变成闭引号
+        if (sameKey)
+        {
+            mark.clear();
+        }
+        if (mark.empty())
+        {
+            mark = opening ? left : right;
+        }
 
         if (puncAutoPairEnabled_)
         {
             lastPuncStack_.erase(pairKey[0]);
-            return opening ? PuncPushResult{left, right} : PuncPushResult{{}, right};
+            if (!opening)
+            {
+                return {{}, std::move(mark)};
+            }
+            std::string closer = right;
+            if (useChinesePunc && !sameKey)
+            {
+                const std::string mappedRight =
+                    VkLayouts::convertToCustomSymbol(customMark_, static_cast<unsigned char>(pair->asciiRight[0]));
+                if (!mappedRight.empty())
+                {
+                    closer = mappedRight;
+                }
+            }
+            return {std::move(mark), std::move(closer)};
         }
 
         if (sameKey)
@@ -220,8 +241,12 @@ PuncPushResult Punc::convert(FreewbKeySym keysym, FreewbKeyState state)
             lastPuncStack_[pairKey[0]] = pairKey[0];
             return {{}, left};
         }
+        return {{}, std::move(mark)};
+    }
 
-        return std::strcmp(pairKey, pair->asciiLeft) == 0 ? PuncPushResult{{}, left} : PuncPushResult{{}, right};
+    if (!mark.empty())
+    {
+        return {{}, std::move(mark)};
     }
 
     if (sym == FreewbKey_space)
