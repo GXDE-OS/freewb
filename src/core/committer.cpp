@@ -76,10 +76,18 @@ bool Committer::processKey(FreewbKeySym keysym, FreewbKeyState state)
         return true;
     }
 
-    // 回车上屏
+    // 回车上屏：设置开启时上屏预编辑字符串；关闭时仅清空预编辑，不上屏任何数据
     if (keysym == FreewbKey_Return)
     {
-        commit(freewb_->candidateList()->inputCode());
+        if (settings::instance().get_enterCommitPreedit())
+        {
+            commit(freewb_->candidateList()->inputCode());
+        }
+        else
+        {
+            freewb_->candidateList()->clear();
+            freewb_->engineManager()->reset();
+        }
         return true;
     }
 

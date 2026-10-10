@@ -504,6 +504,7 @@ void SettingWin::setUiTexts()
     ui->ckbWordThink->setText(_("Enable phrase association"));
     ui->ckbRemindExistWord->setText(_("Remind when phrase exists in lexicon"));
     ui->ckbAutoAdjustFreq->setText(_("Enable automatic frequency adjustment"));
+    ui->ckbEnterCommitPreedit->setText(_("Enter key commits preedit string"));
     ui->ckbSpaceFullWhenCharHalf->setText(_("Full-width space when characters are half-width"));
     ui->ckbSmartMark->setText(_("Enable smart punctuation"));
     ui->ckbAlertWhenEmptyCode->setText(_("Sound alert on duplicate or empty code"));
@@ -649,6 +650,9 @@ void SettingWin::init_mouse_hover_tips()
     ui->ckbAutoAdjustFreq->setToolTip(
         _("The selected duplicate candidate is moved to the first position.\nNote: single characters "
           "are not adjusted this way; use Ctrl+number instead."));
+    ui->ckbEnterCommitPreedit->setToolTip(
+        _("When enabled, pressing Enter commits the currently typed preedit string. "
+          "When disabled, pressing Enter discards the preedit and outputs nothing."));
 
     ui->ckbShiftCommitChar->setToolTip(
         _("When enabled, Shift+letter outputs the letter directly; otherwise temporary English mode "
@@ -947,6 +951,7 @@ void SettingWin::init_common_page()
     ui->labelUseAudioFile->hide();
     ui->ckbUseAudioFile->hide(); ///////////////
     ui->ckbAutoAdjustFreq->setChecked(settings::instance().get_autoAdjustFreq());
+    ui->ckbEnterCommitPreedit->setChecked(settings::instance().get_enterCommitPreedit());
 }
 
 // 初始化高级设置页面
@@ -1470,6 +1475,11 @@ void SettingWin::on_ckbUseAudioFile_stateChanged(int arg1)
 void SettingWin::on_ckbAutoAdjustFreq_toggled(bool checked)
 {
     settings::instance().set_autoAdjustFreq(checked);
+}
+
+void SettingWin::on_ckbEnterCommitPreedit_toggled(bool checked)
+{
+    settings::instance().set_enterCommitPreedit(checked);
 }
 
 void SettingWin::on_ckbShiftCommitChar_toggled(bool checked)

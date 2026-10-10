@@ -631,6 +631,16 @@ msgstr ""
 msgid "Enable automatic frequency adjustment"
 msgstr ""
 
+#: src/panel/src/settingwin.cpp:507
+msgid "Enter key commits preedit string"
+msgstr ""
+
+#: src/panel/src/settingwin.cpp:510
+msgid ""
+"When enabled, pressing Enter commits the currently typed preedit string. "
+"When disabled, pressing Enter discards the preedit and outputs nothing."
+msgstr ""
+
 #: src/panel/src/settingwin.cpp:505
 msgid "Full-width space when characters are half-width"
 msgstr ""
