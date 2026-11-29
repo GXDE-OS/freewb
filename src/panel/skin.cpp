@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QDir>
 #include <QFile>
+#include <QHash>
 #include <QSettings>
 #include <QtGlobal>
 
@@ -59,17 +60,55 @@ void Skin::refreshSkinList()
     m_skinIds.clear();
 
     const QString skinDir = skinRootDir();
-    QStringList dirList = QDir(skinDir).entryList(QDir::Dirs);
-    dirList.removeOne(".");
-    dirList.removeOne("..");
+    QStringList dirList = QDir(skinDir).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+
+    // 同显示名去重：优先保留带 toolbar.png 的（英文新目录），避免旧中文目录抢占预览
+    QHash<QString, QString> nameToId;
+    auto isAsciiId = [](const QString &id) {
+        for (const QChar &c : id)
+        {
+            if (c.unicode() > 127)
+            {
+                return false;
+            }
+        }
+        return true;
+    };
+    auto preferOver = [&](const QString &candidate, const QString &current) {
+        const bool candHasPreview = QFile::exists(skinFolder(candidate) + QStringLiteral("toolbar.png"));
+        const bool curHasPreview = QFile::exists(skinFolder(current) + QStringLiteral("toolbar.png"));
+        if (candHasPreview != curHasPreview)
+        {
+            return candHasPreview;
+        }
+        // 同有/同无预览时，优先英文目录名
+        if (isAsciiId(candidate) != isAsciiId(current))
+        {
+            return isAsciiId(candidate);
+        }
+        return false;
+    };
 
     for (const QString &skinId : dirList)
     {
-        if (isValidSkin(skinId))
+        if (!isValidSkin(skinId))
         {
-            m_skinIds << skinId;
+            continue;
+        }
+        const QString name = skinName(skinId);
+        const auto it = nameToId.constFind(name);
+        if (it == nameToId.constEnd())
+        {
+            nameToId.insert(name, skinId);
+        }
+        else if (preferOver(skinId, it.value()))
+        {
+            nameToId[name] = skinId;
         }
     }
+
+    m_skinIds = nameToId.values();
+    m_skinIds.sort(Qt::CaseInsensitive);
 
     std::vector<std::string> skinVec;
     skinVec.reserve(static_cast<size_t>(m_skinIds.size()));
@@ -201,7 +240,8 @@ QString Skin::inputWinFrameBgStyle(int radius) const
 
 QString Skin::toolbarPreviewPath(const QString &skinId) const
 {
-    return skinFolder(skinId) + "toolbar.png";
+    const QString path = skinFolder(skinId) + QStringLiteral("toolbar.png");
+    return QFile::exists(path) ? path : QString();
 }
 
 void Skin::loadInputWinSkin(QSettings &settings, const QString &skinFolder)

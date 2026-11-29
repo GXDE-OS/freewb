@@ -274,6 +274,21 @@ bool Freewb::handleComboKey(FreewbKeySym keysym, FreewbKeyState state)
 
     const FreewbKeyState mods = Key::modifiers(state);
 
+    // Ctrl+0–9：同码调序（调频）；0 对应第 10 个候选
+    if (mods == FreewbKeyState_Ctrl && keysym >= FreewbKey_0 && keysym <= FreewbKey_9)
+    {
+        const int index = (keysym == FreewbKey_0) ? 9 : static_cast<int>(keysym - FreewbKey_1);
+        if (index >= candidateList_->size())
+        {
+            return false;
+        }
+        const std::string &text = candidateList_->selectCandidateRawText(index);
+        const std::string &code = candidateList_->inputCode();
+        engineManager_->adjustFreq(code, text);
+        engineManager_->refreshEngineResult();
+        return true;
+    }
+
     if (!settings::instance().get_disableFullHalfSwitch() && keysym == FreewbKey_space && mods == FreewbKeyState_Shift)
     {
         charWidth_->changeAvailable();

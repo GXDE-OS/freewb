@@ -366,6 +366,39 @@ void EngineManager::addAutoPhrase(const std::string &committedText, const std::s
     wbzx->addAutoPhrase(committedText, code);
 }
 
+void EngineManager::adjustFreq(const std::string &code, const std::string &text)
+{
+    if (code.empty() || text.empty() || currentEngine_ == nullptr)
+    {
+        return;
+    }
+
+    const bool wbpy = dynamic_cast<Wbpy *>(currentEngine_) != nullptr;
+    if (wbpy || dynamic_cast<WbzxEngine *>(currentEngine_) != nullptr)
+    {
+        if (auto *wbzx = dynamic_cast<WbzxEngine *>(findEngineByName("engine:wbzx")))
+        {
+            wbzx->adjustFreq(code, text);
+        }
+    }
+    if (wbpy || dynamic_cast<PyEngine *>(currentEngine_) != nullptr)
+    {
+        if (auto *py = dynamic_cast<PyEngine *>(findEngineByName("engine:py")))
+        {
+            py->adjustFreq(code, text);
+        }
+    }
+}
+
+void EngineManager::autoAdjustFreq(const std::string &code, const std::string &text)
+{
+    if (!settings::instance().get_autoAdjustFreq())
+    {
+        return;
+    }
+    adjustFreq(code, text);
+}
+
 bool EngineManager::deleteUserWord(const std::string &code, const std::string &text)
 {
     auto *wbzx = dynamic_cast<WbzxEngine *>(findEngineByName("engine:wbzx"));
@@ -423,6 +456,17 @@ void EngineManager::reloadDictionaries(int mask)
     if ((mask & freewb::DictReloadAutoPhrase) != 0 && wbzx != nullptr)
     {
         wbzx->reloadAutoPhraseDictionary();
+    }
+    if ((mask & freewb::DictReloadFreqOrder) != 0)
+    {
+        if (wbzx != nullptr)
+        {
+            wbzx->reloadFreqOrder();
+        }
+        if (py != nullptr)
+        {
+            py->reloadFreqOrder();
+        }
     }
 }
 

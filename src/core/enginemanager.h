@@ -50,6 +50,12 @@ public:
     /** 上屏后处理自动词组；选中会话词组上屏时写入 autophrase.mb。 */
     void addAutoPhrase(const std::string &committedText, const std::string &code);
 
+    /** 同码调频：更新词频。 */
+    void adjustFreq(const std::string &code, const std::string &text);
+
+    /** 选词上屏后的自动调频；内部判断 autoAdjustFreq 开关。 */
+    void autoAdjustFreq(const std::string &code, const std::string &text);
+
 private:
     void initAllEngines();
     void loadDefaultEngines();

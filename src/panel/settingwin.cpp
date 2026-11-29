@@ -11,6 +11,7 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPixmap>
 #include <QVBoxLayout>
 
 #include "config.h"
@@ -277,11 +278,12 @@ int recodeSelectPresetIndex(const std::string &second, const std::string &third)
 }
 
 /* 候选上下翻页键：UI 下拉 ↔ 物理键对互查；INI 对应prevPageKey/nextPageKey。 */
-const std::array<KeyPairPreset, 4> &candiPagePresets()
+const std::array<KeyPairPreset, 5> &candiPagePresets()
 {
-    static const std::array<KeyPairPreset, 4> k = {{
+    static const std::array<KeyPairPreset, 5> k = {{
         {"KEY_DASH", "KEY_EQUAL"},
         {"KEY_COMMA", "KEY_PERIOD"},
+        {"KEY_LEFT_BRACKET", "KEY_RIGHT_BRACKET"},
         {"KEY_UP", "KEY_DOWN"},
         {"KEY_PAGE_UP", "KEY_PAGE_DOWN"},
     }};
@@ -502,6 +504,7 @@ void SettingWin::setUiTexts()
     ui->ckbWordThink->setText(_("Enable phrase association"));
     ui->ckbRemindExistWord->setText(_("Remind when phrase exists in lexicon"));
     ui->ckbAutoAdjustFreq->setText(_("Enable automatic frequency adjustment"));
+    ui->ckbEnterCommitPreedit->setText(_("Enter key commits preedit string"));
     ui->ckbSpaceFullWhenCharHalf->setText(_("Full-width space when characters are half-width"));
     ui->ckbSmartMark->setText(_("Enable smart punctuation"));
     ui->ckbAlertWhenEmptyCode->setText(_("Sound alert on duplicate or empty code"));
@@ -647,6 +650,9 @@ void SettingWin::init_mouse_hover_tips()
     ui->ckbAutoAdjustFreq->setToolTip(
         _("The selected duplicate candidate is moved to the first position.\nNote: single characters "
           "are not adjusted this way; use Ctrl+number instead."));
+    ui->ckbEnterCommitPreedit->setToolTip(
+        _("When enabled, pressing Enter commits the currently typed preedit string. "
+          "When disabled, pressing Enter discards the preedit and outputs nothing."));
 
     ui->ckbShiftCommitChar->setToolTip(
         _("When enabled, Shift+letter outputs the letter directly; otherwise temporary English mode "
@@ -945,6 +951,7 @@ void SettingWin::init_common_page()
     ui->labelUseAudioFile->hide();
     ui->ckbUseAudioFile->hide(); ///////////////
     ui->ckbAutoAdjustFreq->setChecked(settings::instance().get_autoAdjustFreq());
+    ui->ckbEnterCommitPreedit->setChecked(settings::instance().get_enterCommitPreedit());
 }
 
 // 初始化高级设置页面
@@ -1081,7 +1088,32 @@ void SettingWin::init_skin_select_cmb()
 
 void SettingWin::update_toolbar_preview(const QString &skinId)
 {
-    ui->labelToolbar->setStyleSheet(QString("border-image:url(%1);").arg(Skin::instance().toolbarPreviewPath(skinId)));
+    const QString path = Skin::instance().toolbarPreviewPath(skinId);
+    QPixmap pix(path);
+    if (pix.isNull())
+    {
+        ui->labelToolbar->clear();
+        ui->labelToolbar->setStyleSheet(QString());
+        return;
+    }
+
+    // 预览框约 171×90；竖版状态栏（如极U银白竖）按高度适配，避免缩成一条细线看不见
+    const QSize box = ui->labelToolbar->size().isValid() && ui->labelToolbar->width() > 0
+                          ? ui->labelToolbar->size()
+                          : QSize(155, 74);
+    QSize target = box;
+    if (pix.height() > pix.width() * 2)
+    {
+        // 竖版：尽量占满预览高度，宽度随比例（至少保证可见）
+        const int h = box.height();
+        const int w = qMax(1, pix.width() * h / pix.height());
+        target = QSize(w, h);
+    }
+
+    ui->labelToolbar->setStyleSheet(QString());
+    ui->labelToolbar->setAlignment(Qt::AlignCenter);
+    ui->labelToolbar->setScaledContents(false);
+    ui->labelToolbar->setPixmap(pix.scaled(target, Qt::KeepAspectRatio, Qt::SmoothTransformation));
 }
 
 void SettingWin::init_candidate_ui_page()
@@ -1443,6 +1475,11 @@ void SettingWin::on_ckbUseAudioFile_stateChanged(int arg1)
 void SettingWin::on_ckbAutoAdjustFreq_toggled(bool checked)
 {
     settings::instance().set_autoAdjustFreq(checked);
+}
+
+void SettingWin::on_ckbEnterCommitPreedit_toggled(bool checked)
+{
+    settings::instance().set_enterCommitPreedit(checked);
 }
 
 void SettingWin::on_ckbShiftCommitChar_toggled(bool checked)

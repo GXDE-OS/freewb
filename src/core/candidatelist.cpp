@@ -196,6 +196,21 @@ const std::string &CandidateList::selectCandidateText(int index) const
     return currentPageTexts_[static_cast<std::size_t>(index)];
 }
 
+const std::string &CandidateList::selectCandidateRawText(int index) const
+{
+    static const std::string kEmpty;
+    if (index < 0 || index >= static_cast<int>(currentPageTexts_.size()))
+    {
+        return kEmpty;
+    }
+    const int globalIndex = pageIndex_ * wordCount_ + index;
+    if (globalIndex < 0 || globalIndex >= static_cast<int>(allTexts_.size()))
+    {
+        return kEmpty;
+    }
+    return allTexts_[static_cast<std::size_t>(globalIndex)];
+}
+
 const std::string &CandidateList::selectCandidateFullCode(int index) const
 {
     static const std::string kEmpty;

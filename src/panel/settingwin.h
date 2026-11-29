@@ -101,6 +101,7 @@ private slots:
     void on_ckbAlertWhenEmptyCode_toggled(bool checked);
     void on_ckbUseAudioFile_stateChanged(int arg1);
     void on_ckbAutoAdjustFreq_toggled(bool checked);
+    void on_ckbEnterCommitPreedit_toggled(bool checked);
 
     /****************** 高级选项设置 ***************/
     void on_ckbShiftCommitChar_toggled(bool checked);

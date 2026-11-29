@@ -8,6 +8,7 @@
 #include "autophrase.h"
 #include "common.h"
 #include "engine.h"
+#include "freqorder.h"
 #include "gb2312filter.h"
 #include "ifreewb.h"
 #include "userdict.h"
@@ -51,6 +52,9 @@ public:
     /** 上屏后处理自动词组。 */
     void addAutoPhrase(const std::string &committedText, const std::string &code);
 
+    void adjustFreq(const std::string &code, const std::string &text);
+    void reloadFreqOrder();
+
     /** 主五笔码表；供自动造词读取元数据与已有词条。 */
     const MbDictionaryTable &mainDictionaryTable() const;
 
@@ -75,6 +79,7 @@ private:
     bool available_ = true;
     CandidatePayload result_;
     AutoPhrase autoPhrase_;
+    FreqOrder freqOrder_;
 };
 } // namespace freewb
 

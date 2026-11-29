@@ -635,6 +635,16 @@ msgstr "提示系统已有词组"
 msgid "Enable automatic frequency adjustment"
 msgstr "启动自动调频功能"
 
+#: src/panel/src/settingwin.cpp:507
+msgid "Enter key commits preedit string"
+msgstr "回车上屏预编辑字符串"
+
+#: src/panel/src/settingwin.cpp:510
+msgid ""
+"When enabled, pressing Enter commits the currently typed preedit string. "
+"When disabled, pressing Enter discards the preedit and outputs nothing."
+msgstr "开启后，按下回车键将上屏当前输入的预编辑字符串；关闭后，按下回车键将丢弃预编辑内容，不上屏任何数据。"
+
 #: src/panel/src/settingwin.cpp:505
 msgid "Full-width space when characters are half-width"
 msgstr "字符半角时空格全角"

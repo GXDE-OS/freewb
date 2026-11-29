@@ -31,6 +31,8 @@ public:
 
     void setCandidates(std::vector<std::string> texts, std::vector<std::string> prompts, std::vector<std::string> fullCodes = {});
     const std::string &selectCandidateText(int index) const;
+    /** 当前页候选对应的码表原文（未经简繁/特殊符号转换）。 */
+    const std::string &selectCandidateRawText(int index) const;
     const std::string &selectCandidateFullCode(int index) const;
     /** 返回当前页中完整编码与 @p code 一致的首个候选文本（已含简繁等转换）；没有匹配时返回空串。 */
     const std::string &firstCandidateTextForFullCode(const std::string &code) const;

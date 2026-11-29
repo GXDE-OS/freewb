@@ -48,3 +48,8 @@ target_include_directories(freewb-user-dict-test PRIVATE ${CMAKE_SOURCE_DIR}/src
 target_link_libraries(freewb-user-dict-test PRIVATE ${PROJECT_NAME}-engine-wbzx ${PROJECT_NAME}-utils)
 add_test(NAME freewb-user-dict-test COMMAND freewb-user-dict-test)
 
+add_executable(freewb-freq-order-test freq_order_test.cpp)
+target_include_directories(freewb-freq-order-test PRIVATE ${CMAKE_SOURCE_DIR}/src/engine ${CMAKE_SOURCE_DIR}/src/utils)
+target_link_libraries(freewb-freq-order-test PRIVATE ${PROJECT_NAME}-engine-wbzx ${PROJECT_NAME}-utils)
+add_test(NAME freewb-freq-order-test COMMAND freewb-freq-order-test)
+
