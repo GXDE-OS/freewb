@@ -1,3 +1,9 @@
+freewb (4.0.0-2026112911) UNRELEASED; urgency=medium
+
+  * build: 改用系统库 libopencc/libspdlog，不再链接捆绑的 libs/Linux 库
+
+ -- gfdgd_xi <3025613752@qq.com>  Sun, 29 Nov 2026 11:35:12 +0800
+
 freewb (4.0.0-2026101010) v101; urgency=medium
 
   * Initial Release.
