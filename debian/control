@@ -11,6 +11,8 @@ Build-Depends:
  pkg-config,
  libdbus-1-dev,
  libfcitx5config-dev,
+ libopencc-dev,
+ libspdlog-dev,
  libfcitx5core-dev,
  libfcitx5utils-dev,
  libibus-1.0-dev,

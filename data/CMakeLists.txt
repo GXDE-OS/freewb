@@ -14,6 +14,8 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.freewb.settings.desktop DESTINATIO
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/dict DESTINATION ${FREEWB_INSTALL_PKGDATADIR}/data)
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/mb DESTINATION ${FREEWB_INSTALL_PKGDATADIR}/data)
 
+# 简繁转换词典改用系统 libopencc-data 的数据（架构无关），不再捆绑 libs/Linux 下的 .ocd2。
+set(OPENCC_SYSTEM_DATA_DIR "/usr/share/opencc" CACHE PATH "OpenCC dictionary data directory (libopencc-data)")
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/s2t/s2t.json.in ${CMAKE_CURRENT_BINARY_DIR}/s2t.json IMMEDIATE @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/s2t.json DESTINATION ${FREEWB_INSTALL_PKGDATADIR}/s2t)
 

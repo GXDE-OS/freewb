@@ -1,6 +1,6 @@
 message(STATUS "will build test cases")
 
-# log.h pulls spdlog; prefer freewb bundled headers over system spdlog/fmt in /usr/include.
+# log.h pulls spdlog (system headers now; ${CMAKE_SOURCE_DIR}/include is for generated config.h).
 include_directories(BEFORE "${CMAKE_SOURCE_DIR}/include")
 
 if (ENABLE_FCITX5)
